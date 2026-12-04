@@ -1,0 +1,6 @@
+{
+  "name": "RétroWeb",
+  "description": "Replongez dans l'Internet de 1998 à 2006 : Google 1998, Lycos 1999, Caramail 2000 et YouTube 2005 réunis dans une interface fidèle à la Wayback Machine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

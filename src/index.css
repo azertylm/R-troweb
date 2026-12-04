@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    margin: 0;
+  }
+}
+
+/* Windows 98 / Netscape beveled surfaces & authentic 90s primitives */
+.win98-outset {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+.win98-inset {
+  background-color: #ffffff;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+}
+
+.win98-btn {
+  background-color: #d4d0c8;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080;
+  font-family: Tahoma, Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+.win98-btn:hover:not(:disabled) {
+  background-color: #dcd8d0;
+}
+
+.win98-btn:active:not(:disabled),
+.win98-btn-active {
+  background-color: #e6e4de;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+}
+
+.win98-btn:disabled {
+  color: #777777;
+  cursor: not-allowed;
+}
+
+/* Classic 90s link states */
+.retro-link {
+  color: #0000ff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.retro-link:visited {
+  color: #551a8b;
+}
+
+.retro-link-visited {
+  color: #551a8b;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.retro-link:hover,
+.retro-link-visited:hover {
+  color: #cc0000;
+}
+
+/* Period fonts */
+.font-retro-serif {
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+.font-retro-sans {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.font-retro-verdana {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+.font-retro-mono {
+  font-family: "Courier New", Courier, monospace;
+}
+
+/* Authentic 90s marquee animation (respects reduced motion) */
+@keyframes retro-marquee {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.retro-marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  animation: retro-marquee 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-marquee-track {
+    animation: none;
+    transform: none;
+    white-space: normal;
+  }
+}
+
+/* BIG accessibility mode scales only main content, never the Alphabette double header */
+.retroweb-big-mode {
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.retroweb-big-mode input,
+.retroweb-big-mode select,
+.retroweb-big-mode textarea,
+.retroweb-big-mode button {
+  font-size: 17px;
+}
+
+@media print {
+  .no-print {
+    display: none;
+  }
+}
