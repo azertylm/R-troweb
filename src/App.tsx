@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlphabetteHeader } from './components/AlphabetteHeader';
 import { RetroBrowserChrome } from './components/RetroBrowserChrome';
 import { Caramail2000Module } from './components/modules/Caramail2000Module';
 import { Google1998Module, RetroModuleHandle } from './components/modules/Google1998Module';
@@ -19,23 +18,10 @@ export default function App() {
     return 'google';
   });
 
-  const [bigMode, setBigMode] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('retroweb_big_mode') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('retroweb_dark_mode') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  // Le thème jour/nuit est piloté par la barre officielle Alphabette (attribut data-ab-theme sur <html>).
+  const [darkMode, setDarkMode] = useState<boolean>(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.abTheme === 'nuit',
+  );
 
   const [navState, setNavState] = useState<RetroNavigationState>({
     url: 'http://www.google.com/intl/fr/',
@@ -49,28 +35,19 @@ export default function App() {
   const caramailRef = useRef<RetroModuleHandle | null>(null);
   const youtubeRef = useRef<RetroModuleHandle | null>(null);
 
-  // Sync .dark on <html>
+  // Suit le mode nuit de la barre officielle et applique la classe .dark attendue par les styles de l'appli
   useEffect(() => {
     const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      localStorage.setItem('retroweb_dark_mode', String(darkMode));
-    } catch {
-      // ignore
-    }
-  }, [darkMode]);
+    const sync = () => setDarkMode(root.dataset.abTheme === 'nuit');
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(root, { attributes: true, attributeFilter: ['data-ab-theme'] });
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('retroweb_big_mode', String(bigMode));
-    } catch {
-      // ignore
-    }
-  }, [bigMode]);
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, [darkMode]);
 
   useEffect(() => {
     try {
@@ -79,14 +56,6 @@ export default function App() {
       // ignore
     }
   }, [activeSite]);
-
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   const getActiveRef = () => {
     if (activeSite === 'google') return googleRef.current;
@@ -107,38 +76,8 @@ export default function App() {
     setNavState(state);
   }, []);
 
-  const handleReadAloud = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-    const text = mainRef.current?.innerText?.replace(/\s+/g, ' ').trim();
-    if (!text) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text.slice(0, 1200));
-    utterance.lang = 'fr-FR';
-    utterance.rate = 0.98;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-  };
-
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#d4d0c8] text-[#111111] dark:bg-slate-950 dark:text-slate-100">
-      {/* 1. Double barre obligatoire Alphabette (tailles en px fixes, isolée du mode BIG) */}
-      <AlphabetteHeader
-        bigMode={bigMode}
-        onToggleBigMode={() => setBigMode((b) => !b)}
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((d) => !d)}
-        onResetHome={handleGoHome}
-        onReadAloud={handleReadAloud}
-        isSpeaking={isSpeaking}
-      />
-
       {/* 2. Barre rétro fixe 4 boutons (Win98/Netscape) + Barre d'adresse rétro */}
       <RetroBrowserChrome
         activeSite={activeSite}
@@ -149,7 +88,7 @@ export default function App() {
       />
 
       {/* 3. Contenu principal : tous les 4 modules restent montés pour préserver leur état */}
-      <main ref={mainRef} className={`w-full ${bigMode ? 'retroweb-big-mode' : ''}`}>
+      <main ref={mainRef} className="w-full">
         <div className={activeSite === 'google' ? 'block' : 'hidden'}>
           <Google1998Module
             ref={googleRef}
